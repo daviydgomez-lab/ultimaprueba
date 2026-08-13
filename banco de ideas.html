@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fichero de Proyectos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16262B;
+    --ink-2:#1E343B;
+    --paper:#F0E6CC;
+    --paper-2:#E6D9B6;
+    --line:#A9755133;
+    --amber:#D99A3D;
+    --amber-dark:#B3782A;
+    --sage:#6E9B72;
+    --terracotta:#C4674A;
+    --cream:#EDE6D6;
+    --muted:#7FA3AC;
+    --dark-ink-text:#2B2118;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(217,154,61,0.07), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(127,163,172,0.08), transparent 45%),
+      var(--ink);
+    color:var(--cream);
+    font-family:'Courier Prime', monospace;
+    min-height:100vh;
+    padding:32px 18px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  header{margin-bottom:30px;}
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--amber);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:22px;height:1px;background:var(--amber);display:inline-block;
+  }
+  h1{
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    font-size:clamp(28px,5vw,42px);
+    margin:10px 0 8px;
+    letter-spacing:-0.5px;
+    color:var(--cream);
+  }
+  h1 span{color:var(--amber);}
+  .sub{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.6;
+    max-width:52ch;
+  }
+
+  /* Stats bar */
+  .stats-bar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:18px;
+  }
+  .stat-pill{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.5px;
+    border:1px solid #7FA3AC33;
+    border-radius:20px;
+    padding:6px 13px;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .stat-pill b{color:var(--cream);font-weight:700;}
+  .stat-pill.pill-saved b{color:var(--amber);}
+  .stat-pill.pill-done b{color:var(--sage);}
+
+  /* Controls */
+  .controls{
+    margin:26px 0 22px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .control-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .control-label{
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--muted);
+    width:100%;
+    margin-bottom:2px;
+  }
+  .chip{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    padding:8px 14px;
+    border:1px solid #7FA3AC55;
+    border-radius:3px;
+    background:transparent;
+    color:var(--cream);
+    cursor:pointer;
+    letter-spacing:0.5px;
+    transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--amber);transform:translateY(-1px);}
+  .chip:active{transform:translateY(0);}
+  .chip.active{
+    background:var(--amber);
+    border-color:var(--amber);
+    color:var(--ink);
+    font-weight:700;
+  }
+  .chip.active.diff-facil{background:var(--sage);border-color:var(--sage);}
+  .chip.active.diff-intermedio{background:var(--terracotta);border-color:var(--terracotta);}
+
+  /* Deck counter + progress */
+  .deck-status{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:1px;
+    margin-top:2px;
+  }
+  .deck-status b{color:var(--amber);}
+  .progress-track{
+    height:4px;
+    background:#7FA3AC22;
+    border-radius:2px;
+    overflow:hidden;
+    margin-top:8px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--amber);
+    border-radius:2px;
+    width:0%;
+    transition:width .35s ease;
+  }
+
+  /* Draw button */
+  .draw-btn{
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    background:var(--amber);
+    color:var(--ink);
+    border:none;
+    padding:16px 28px;
+    border-radius:3px;
+    cursor:pointer;
+    width:100%;
+    margin-top:10px;
+    box-shadow:0 4px 0 var(--amber-dark);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .draw-btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--amber-dark);}
+  .draw-btn:hover{filter:brightness(1.05);}
+
+  .hint-text{
+    font-family:'Space Mono',monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    text-align:center;
+    margin-top:10px;
+    letter-spacing:0.3px;
+  }
+  .hint-text kbd{
+    font-family:'Space Mono',monospace;
+    background:var(--ink-2);
+    border:1px solid #7FA3AC44;
+    border-radius:3px;
+    padding:1px 5px;
+    color:var(--cream);
+  }
+
+  /* Card stage */
+  .stage{
+    perspective:1600px;
+    margin:34px 0 20px;
+    min-height:360px;
+    position:relative;
+  }
+  .card{
+    position:relative;
+    background:var(--paper);
+    border-radius:4px;
+    padding:30px 26px 26px 54px;
+    color:var(--dark-ink-text);
+    box-shadow:0 20px 40px rgba(0,0,0,0.35), 0 2px 0 rgba(0,0,0,0.2);
+    transform-style:preserve-3d;
+    transform:rotateY(90deg);
+    opacity:0;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s ease, box-shadow .2s ease;
+    background-image:
+      repeating-linear-gradient(var(--paper) 0 27px, var(--line) 27px 28px);
+    background-position: 0 62px;
+    touch-action:none;
+    user-select:none;
+    cursor:grab;
+  }
+  .card.dealt{transform:rotateY(0deg);opacity:1;}
+  .card.is-done{box-shadow:0 20px 40px rgba(0,0,0,0.35), 0 0 0 3px var(--sage);}
+  .card.dragging{transition:box-shadow .2s ease;cursor:grabbing;box-shadow:0 30px 50px rgba(0,0,0,0.45);}
+  .card.tilt-ready:hover{box-shadow:0 24px 48px rgba(0,0,0,0.4), 0 2px 0 rgba(0,0,0,0.2);}
+
+  .card::before{ /* perforation holes */
+    content:'';
+    position:absolute;
+    left:22px;top:0;bottom:0;width:1px;
+    background:repeating-linear-gradient(
+      to bottom,
+      transparent 0 10px,
+      #00000022 10px 11px
+    );
+  }
+  .holes{
+    position:absolute;
+    left:14px;top:20px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .holes span{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--ink);
+    box-shadow:inset 0 0 0 2px var(--paper-2);
+    display:block;
+  }
+
+  .card-empty{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:340px;
+    border:1px dashed #7FA3AC44;
+    border-radius:4px;
+    color:var(--muted);
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    text-align:center;
+    padding:20px;
+  }
+
+  /* Swipe hints */
+  .swipe-hint{
+    position:absolute;
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:5px 10px;
+    border-radius:4px;
+    border:2px solid currentColor;
+    opacity:0;
+    pointer-events:none;
+    white-space:nowrap;
+    z-index:2;
+  }
+  .swipe-hint.hint-left{top:50%;left:62px;transform:translateY(-50%) rotate(-8deg);color:var(--muted);}
+  .swipe-hint.hint-right{top:50%;right:16px;transform:translateY(-50%) rotate(8deg);color:var(--sage);}
+  .swipe-hint.hint-up{top:16px;left:50%;transform:translateX(-50%) rotate(-3deg);color:var(--amber-dark);}
+
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+    margin-bottom:6px;
+  }
+  .card-id{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    color:#00000066;
+    letter-spacing:1px;
+  }
+  .stamp{
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    padding:5px 10px;
+    border:2px solid currentColor;
+    border-radius:3px;
+    transform:rotate(4deg);
+    display:inline-block;
+    white-space:nowrap;
+  }
+  .stamp.facil{color:var(--sage);}
+  .stamp.intermedio{color:var(--terracotta);}
+
+  .done-badge{
+    position:absolute;
+    top:16px;
+    right:16px;
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:var(--sage);
+    color:var(--ink);
+    padding:4px 9px;
+    border-radius:3px;
+    transform:rotate(-3deg);
+  }
+
+  .card-title{
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    font-size:22px;
+    line-height:1.3;
+    margin:10px 0 4px;
+    color:var(--dark-ink-text);
+  }
+  .card-cat{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:#7A5A2E;
+    margin-bottom:14px;
+  }
+  .card-desc{
+    font-size:14.5px;
+    line-height:1.65;
+    margin-bottom:16px;
+  }
+  .card-features{
+    margin:0 0 18px;
+    padding:0;
+    list-style:none;
+  }
+  .card-features li{
+    font-size:13.5px;
+    line-height:1.6;
+    padding-left:16px;
+    position:relative;
+  }
+  .card-features li::before{
+    content:'—';
+    position:absolute;
+    left:0;
+    color:var(--amber-dark);
+  }
+  .card-stack{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    color:#00000088;
+    border-top:1px dashed #00000033;
+    padding-top:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .btn-group{display:flex;gap:8px;flex-wrap:wrap;}
+  .save-btn, .complete-btn{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    background:transparent;
+    border:1px solid var(--dark-ink-text);
+    color:var(--dark-ink-text);
+    padding:7px 12px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:transform .1s ease;
+  }
+  .save-btn:active, .complete-btn:active{transform:scale(0.94);}
+  .save-btn.saved{background:var(--dark-ink-text);color:var(--paper);}
+  .complete-btn.done{background:var(--sage);border-color:var(--sage);color:var(--ink);}
+  .save-btn:hover, .complete-btn:hover{opacity:.85;}
+
+  /* Confetti */
+  .confetti-piece{
+    position:absolute;
+    top:40%;
+    font-size:18px;
+    pointer-events:none;
+    animation: confetti-fall 900ms ease-out forwards;
+    z-index:3;
+  }
+  @keyframes confetti-fall{
+    0%{ transform:translate(0,0) rotate(0deg); opacity:1; }
+    100%{ transform:translate(var(--dx), 140px) rotate(var(--rot)); opacity:0; }
+  }
+
+  /* Toast */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:28px;
+    transform:translate(-50%, 20px);
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Space Mono',monospace;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    padding:11px 18px;
+    border-radius:4px;
+    box-shadow:0 10px 24px rgba(0,0,0,0.35);
+    opacity:0;
+    pointer-events:none;
+    transition:transform .25s ease, opacity .25s ease;
+    z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%, 0);}
+
+  /* Saved / completed lists */
+  .list-section{margin-top:40px;}
+  .list-section .control-label{margin-bottom:10px;}
+  .list-empty{color:var(--muted);font-size:12.5px;}
+  .list-items{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .list-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    background:var(--ink-2);
+    border:1px solid #7FA3AC22;
+    border-radius:3px;
+    padding:10px 12px;
+    font-size:12.5px;
+    animation: item-in .25s ease;
+  }
+  @keyframes item-in{
+    from{opacity:0;transform:translateY(-4px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  .list-item.done-item{border-left:3px solid var(--sage);}
+  .list-item .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .list-item .date{color:var(--muted);font-family:'Space Mono',monospace;font-size:10px;}
+  .list-item .tag{
+    font-family:'Space Mono',monospace;
+    font-size:9px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:2px 6px;
+    border-radius:2px;
+  }
+  .tag.facil{background:var(--sage);color:var(--ink);}
+  .tag.intermedio{background:var(--terracotta);color:var(--ink);}
+  .remove-btn{
+    background:none;border:none;color:var(--muted);cursor:pointer;
+    font-family:'Space Mono',monospace;font-size:14px;
+    flex-shrink:0;
+  }
+  .remove-btn:hover{color:var(--terracotta);}
+
+  .section-count{
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:1px;
+  }
+
+  footer{
+    margin-top:50px;
+    font-size:11px;
+    color:var(--muted);
+    font-family:'Space Mono',monospace;
+    letter-spacing:0.5px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card{transition:none;}
+    .list-item{animation:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Fichero de práctica</div>
+    <h1>Saca una <span>ficha</span> y ponte a programar</h1>
+    <p class="sub">Elige un nivel, saca una idea al azar del fichero y practica con un mini-proyecto completo: qué construir, qué funciones incluir y con qué herramientas.</p>
+    <div class="stats-bar" id="statsBar"></div>
+  </header>
+
+  <div class="controls">
+    <div class="control-row">
+      <div class="control-label">Nivel</div>
+      <button class="chip diff-chip active" data-diff="todos" data-label="Cualquiera">Cualquiera</button>
+      <button class="chip diff-chip" data-diff="facil" data-label="Fácil">Fácil</button>
+      <button class="chip diff-chip" data-diff="intermedio" data-label="Intermedio">Intermedio</button>
+    </div>
+    <div class="control-row">
+      <div class="control-label">Categoría</div>
+      <button class="chip cat-chip active" data-cat="todas" data-label="Todas">Todas</button>
+      <button class="chip cat-chip" data-cat="Web" data-label="Web">Web</button>
+      <button class="chip cat-chip" data-cat="Juegos" data-label="Juegos">Juegos</button>
+      <button class="chip cat-chip" data-cat="Utilidad" data-label="Utilidad">Utilidad</button>
+    </div>
+    <div class="deck-status" id="deckStatus"></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <button class="draw-btn" id="drawBtn">Sacar una ficha</button>
+    <div class="hint-text" id="hintText">Arrastra la ficha — <kbd>→</kbd> guardar · <kbd>←</kbd> siguiente · <kbd>↑</kbd> marcar realizada. También funciona con las flechas del teclado.</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="card-empty" id="emptyState">Aquí aparecerá tu próxima idea.<br>Pulsa «Sacar una ficha» para empezar.</div>
+  </div>
+
+  <div class="list-section">
+    <div class="control-label">Fichas guardadas</div>
+    <div id="savedWrap"><div class="list-empty">Todavía no has guardado ninguna idea.</div></div>
+  </div>
+
+  <div class="list-section">
+    <div class="control-label">Proyectos realizados</div>
+    <div id="doneWrap"><div class="list-empty">Aún no has marcado ningún proyecto como realizado.</div></div>
+  </div>
+
+  <footer>fichero — genera ideas de mini-proyectos para practicar programación</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const IDEAS = [
+  // ---- FÁCIL ----
+  {id:'F01',diff:'facil',cat:'Web',title:'Calculadora paso a paso',desc:'Una calculadora que no solo da el resultado, sino que muestra cada paso de la operación (útil para suma/resta con decimales, o resolver ecuaciones simples).',feat:['Historial de operaciones realizadas','Explicación textual de cada paso','Botón para copiar el resultado'],stack:'HTML/CSS/JS'},
+  {id:'F02',diff:'facil',cat:'Utilidad',title:'Corrector ortográfico básico',desc:'Compara cada palabra de un texto contra una lista de palabras válidas y resalta las que no encuentra, con una sugerencia simple de corrección.',feat:['Resaltado de palabras no reconocidas','Sugerencia por distancia de caracteres','Contador de errores encontrados'],stack:'JavaScript + lista de palabras (JSON)'},
+  {id:'F03',diff:'facil',cat:'Utilidad',title:'Conversor de unidades',desc:'Convierte entre temperatura, longitud, peso o volumen, mostrando la fórmula usada en cada conversión.',feat:['Selector de categoría (temperatura, longitud...)','Conversión en tiempo real al escribir','Historial de últimas conversiones'],stack:'HTML/CSS/JS'},
+  {id:'F04',diff:'facil',cat:'Web',title:'Lista de tareas con prioridades',desc:'Un to-do list donde cada tarea tiene una prioridad (alta/media/baja) que cambia su color y orden automáticamente.',feat:['Marcar tareas como completadas','Reordenar por prioridad','Filtro para ver solo pendientes'],stack:'HTML/CSS/JS'},
+  {id:'F05',diff:'facil',cat:'Utilidad',title:'Generador de contraseñas seguras',desc:'Genera contraseñas aleatorias según longitud y tipo de caracteres, mostrando un indicador visual de fortaleza.',feat:['Opciones: mayúsculas, números, símbolos','Barra de fortaleza de la contraseña','Botón de copiar al portapapeles'],stack:'HTML/CSS/JS'},
+  {id:'F06',diff:'facil',cat:'Utilidad',title:'Reloj mundial',desc:'Muestra la hora actual en varias ciudades del mundo a la vez, actualizándose cada segundo.',feat:['Agregar/quitar ciudades','Diferencia horaria respecto a tu zona','Modo 12h / 24h'],stack:'HTML/CSS/JS + Intl API'},
+  {id:'F07',diff:'facil',cat:'Juegos',title:'Adivina el número',desc:'El programa piensa un número aleatorio y el usuario debe adivinarlo recibiendo pistas de "más alto" o "más bajo".',feat:['Contador de intentos','Rango de dificultad configurable','Mensaje final con estadísticas'],stack:'HTML/CSS/JS'},
+  {id:'F08',diff:'facil',cat:'Utilidad',title:'Contador de palabras y caracteres',desc:'Analiza un texto pegado por el usuario y muestra estadísticas: palabras, caracteres, tiempo estimado de lectura.',feat:['Conteo en tiempo real','Tiempo estimado de lectura','Palabra más repetida'],stack:'HTML/CSS/JS'},
+  {id:'F09',diff:'facil',cat:'Utilidad',title:'Medidor de fortaleza de contraseña',desc:'Evalúa una contraseña ingresada y explica por qué es débil o fuerte (longitud, variedad de caracteres, patrones comunes).',feat:['Semáforo visual de fortaleza','Lista de razones específicas','Sugerencias para mejorarla'],stack:'HTML/CSS/JS'},
+  {id:'F10',diff:'facil',cat:'Utilidad',title:'Temporizador Pomodoro',desc:'Cronómetro de trabajo/descanso con ciclos configurables y notificación sonora al terminar cada bloque.',feat:['Ciclos de trabajo y descanso configurables','Notificación al finalizar cada bloque','Contador de pomodoros completados'],stack:'HTML/CSS/JS'},
+  {id:'F11',diff:'facil',cat:'Utilidad',title:'Conversor de Markdown a HTML',desc:'Convierte texto escrito en Markdown básico (títulos, negritas, listas) a HTML, mostrando la vista previa en vivo.',feat:['Vista previa en tiempo real','Soporte de títulos, listas y negritas','Botón para copiar el HTML generado'],stack:'HTML/CSS/JS'},
+  {id:'F12',diff:'facil',cat:'Utilidad',title:'Generador de códigos QR',desc:'Genera un código QR a partir de un texto o URL ingresado por el usuario y permite descargarlo como imagen.',feat:['Vista previa del QR en tiempo real','Descarga como PNG','Historial de últimos QR generados'],stack:'HTML/CSS/JS + librería QR'},
+  {id:'F13',diff:'facil',cat:'Juegos',title:'Juego de memoria (parejas)',desc:'Clásico juego de encontrar parejas de cartas iguales, con contador de movimientos y tiempo.',feat:['Distintos niveles de tablero (4x4, 6x6)','Contador de movimientos y tiempo','Animación al voltear cartas'],stack:'HTML/CSS/JS'},
+  {id:'F14',diff:'facil',cat:'Utilidad',title:'Calculadora de IMC',desc:'Calcula el índice de masa corporal a partir de peso y altura, mostrando en qué categoría cae el resultado.',feat:['Cálculo instantáneo al escribir','Categoría visual (bajo peso, normal, etc.)','Gráfico simple de rango saludable'],stack:'HTML/CSS/JS'},
+  {id:'F15',diff:'facil',cat:'Utilidad',title:'Generador de frases-contraseña',desc:'Crea contraseñas fáciles de recordar combinando palabras aleatorias de una lista, tipo "correcto-caballo-batería".',feat:['Número de palabras configurable','Separador personalizable','Estimación de tiempo de descifrado'],stack:'JavaScript + lista de palabras'},
+  {id:'F16',diff:'facil',cat:'Utilidad',title:'Números a letras',desc:'Convierte un número escrito en dígitos a su forma escrita en palabras (ej. 123 → "ciento veintitrés").',feat:['Soporte hasta millones','Manejo de casos especiales (100, 1000...)','Opción de convertir a otros idiomas'],stack:'JavaScript puro (lógica recursiva)'},
+  {id:'F17',diff:'facil',cat:'Juegos',title:'Simulador de dado y moneda',desc:'Simula lanzar uno o varios dados o una moneda, con animación y historial de resultados.',feat:['Múltiples dados a la vez','Historial de lanzamientos','Estadísticas de frecuencia de resultados'],stack:'HTML/CSS/JS'},
+  {id:'F18',diff:'facil',cat:'Utilidad',title:'Formateador de moneda',desc:'Convierte números planos a formato de moneda según el país seleccionado (separadores, símbolo, decimales).',feat:['Selector de formato regional','Vista previa en tiempo real','Copiar resultado formateado'],stack:'JavaScript + Intl.NumberFormat'},
+  {id:'F19',diff:'facil',cat:'Utilidad',title:'Buscador de palíndromos',desc:'Detecta si una palabra o frase es un palíndromo, ignorando espacios, tildes y mayúsculas.',feat:['Normalización de texto (tildes, espacios)','Resalta la frase invertida','Modo lote: revisa una lista completa'],stack:'JavaScript puro'},
+  {id:'F20',diff:'facil',cat:'Utilidad',title:'Generador de paletas de colores',desc:'Genera combinaciones de colores armónicas al azar, mostrando sus códigos HEX y RGB.',feat:['Botón para regenerar la paleta','Copiar código de cada color','Guardar paletas favoritas'],stack:'HTML/CSS/JS'},
+  {id:'F21',diff:'facil',cat:'Utilidad',title:'Conversor de bases numéricas',desc:'Convierte un número entre binario, octal, decimal y hexadecimal, mostrando el proceso de conversión paso a paso.',feat:['Conversión entre las 4 bases principales','Explicación del proceso de conversión','Validación de dígitos según la base'],stack:'HTML/CSS/JS'},
+  {id:'F22',diff:'facil',cat:'Web',title:'Tarjeta de presentación digital',desc:'Formulario donde el usuario ingresa su nombre, cargo y redes sociales, y genera una tarjeta de presentación visual descargable.',feat:['Vista previa en tiempo real de la tarjeta','Varias plantillas de diseño','Descarga como imagen PNG'],stack:'HTML/CSS/JS + Canvas API'},
+  {id:'F23',diff:'facil',cat:'Juegos',title:'Piedra, papel o tijera',desc:'El clásico juego contra la computadora, con marcador de partidas ganadas, perdidas y empatadas.',feat:['Animación de la jugada','Marcador acumulado de partidas','Racha de victorias consecutivas'],stack:'HTML/CSS/JS'},
+  {id:'F24',diff:'facil',cat:'Utilidad',title:'Generador de códigos de barras',desc:'Genera un código de barras visual a partir de un número o texto ingresado, listo para descargar.',feat:['Vista previa instantánea','Validación del formato de entrada','Descarga como imagen'],stack:'HTML/CSS/JS + librería de barcodes'},
+  {id:'F25',diff:'facil',cat:'Web',title:'Galería de frases motivacionales',desc:'Muestra una frase aleatoria cada vez que el usuario pulsa un botón, con opción de guardar sus favoritas.',feat:['Botón "otra frase" con transición suave','Guardar frases favoritas','Compartir frase (copiar al portapapeles)'],stack:'HTML/CSS/JS'},
+  {id:'F26',diff:'facil',cat:'Utilidad',title:'Calculadora de propinas',desc:'Calcula la propina y divide la cuenta entre varias personas según el porcentaje elegido.',feat:['Porcentaje de propina configurable','División entre N personas','Redondeo automático del total'],stack:'HTML/CSS/JS'},
+  {id:'F27',diff:'facil',cat:'Web',title:'Lista de compras por categorías',desc:'Organiza los productos a comprar en categorías (frutas, limpieza, lácteos...) con checkboxes para marcarlos.',feat:['Agrupación automática por categoría','Marcar productos como comprados','Contador de pendientes vs. comprados'],stack:'HTML/CSS/JS'},
+  {id:'F28',diff:'facil',cat:'Utilidad',title:'Validador de datos de formulario',desc:'Comprueba si un texto ingresado es un email, URL o número de teléfono válido, explicando por qué falla si no lo es.',feat:['Validación con expresiones regulares','Mensaje explicando el error específico','Modo lote para varias entradas'],stack:'JavaScript puro (RegExp)'},
+  {id:'F29',diff:'facil',cat:'Juegos',title:'Trivia de cultura general',desc:'Preguntas de opción múltiple con temporizador por pregunta y puntuación final según aciertos y rapidez.',feat:['Preguntas de distintas categorías','Temporizador por pregunta','Resumen final de aciertos y errores'],stack:'HTML/CSS/JS'},
+  {id:'F30',diff:'facil',cat:'Utilidad',title:'Generador de avatares por iniciales',desc:'Crea un avatar simple con las iniciales de un nombre y un color de fondo generado automáticamente, al estilo Gravatar.',feat:['Extracción automática de iniciales','Color de fondo generado a partir del nombre','Descarga del avatar como imagen'],stack:'HTML/CSS/JS + Canvas API'},
+
+  // ---- INTERMEDIO ----
+  {id:'I01',diff:'intermedio',cat:'Utilidad',title:'Corrector ortográfico con sugerencias',desc:'Detecta palabras mal escritas y sugiere correcciones reales usando distancia de edición (Levenshtein) contra un diccionario.',feat:['Algoritmo de distancia de edición','Ranking de sugerencias por similitud','Aprendizaje de palabras nuevas del usuario'],stack:'JavaScript + diccionario de palabras'},
+  {id:'I02',diff:'intermedio',cat:'Web',title:'Calculadora con historial y gráficos',desc:'Calculadora que guarda cada operación en un historial navegable y grafica la evolución de resultados numéricos.',feat:['Historial persistente durante la sesión','Gráfico de resultados con una librería de charts','Exportar historial a CSV'],stack:'JS + Chart.js'},
+  {id:'I03',diff:'intermedio',cat:'Web',title:'App de notas con Markdown en vivo',desc:'Editor de notas que renderiza Markdown en tiempo real mientras el usuario escribe, con organización por etiquetas.',feat:['Vista dividida editor/preview','Notas organizadas por etiquetas','Búsqueda dentro de las notas'],stack:'React o JS + librería Markdown'},
+  {id:'I04',diff:'intermedio',cat:'Utilidad',title:'Rastreador de gastos personales',desc:'Registra ingresos y gastos por categoría y muestra gráficos de cómo se distribuye el dinero cada mes.',feat:['Categorías personalizables','Gráfico circular de gastos por categoría','Resumen mensual comparado con el anterior'],stack:'JS + Chart.js'},
+  {id:'I05',diff:'intermedio',cat:'Web',title:'Tablero de tareas con guardado en la nube',desc:'App de tareas tipo Trello simplificado, con columnas y tarjetas que se pueden crear, editar y mover entre estados.',feat:['Tarjetas editables con detalle','Cambio de estado (pendiente/en curso/hecho)','Contador de tareas por columna'],stack:'JS o React'},
+  {id:'I06',diff:'intermedio',cat:'Web',title:'Chat simulado en tiempo real',desc:'Interfaz de chat con múltiples salas donde los mensajes se sincronizan en tiempo real entre pestañas o usuarios conectados.',feat:['Mensajes en tiempo real','Salas de chat separadas','Indicador de "usuario escribiendo"'],stack:'JS + WebSockets'},
+  {id:'I07',diff:'intermedio',cat:'Web',title:'Buscador de recetas por ingredientes',desc:'El usuario ingresa los ingredientes que tiene disponibles y la app sugiere recetas posibles consumiendo una API pública.',feat:['Búsqueda por múltiples ingredientes','Filtro por tiempo de preparación','Guardar recetas favoritas'],stack:'JS + API pública de recetas'},
+  {id:'I08',diff:'intermedio',cat:'Juegos',title:'Ahorcado con dificultad progresiva',desc:'Juego del ahorcado clásico donde la dificultad (longitud y rareza de las palabras) aumenta con cada nivel superado.',feat:['Niveles de dificultad progresivos','Diccionario de palabras por categoría','Sistema de puntuación y racha'],stack:'HTML/CSS/JS'},
+  {id:'I09',diff:'intermedio',cat:'Web',title:'Visualizador de algoritmos de ordenamiento',desc:'Anima visualmente cómo funcionan distintos algoritmos de ordenamiento (bubble, quick, merge) paso a paso.',feat:['Comparación lado a lado de algoritmos','Control de velocidad de la animación','Contador de comparaciones e intercambios'],stack:'HTML/CSS/JS (Canvas o SVG)'},
+  {id:'I10',diff:'intermedio',cat:'Web',title:'Acortador de URLs con estadísticas',desc:'Genera enlaces cortos para URLs largas y lleva estadísticas de cuántas veces se ha "usado" cada uno (simulado en el navegador).',feat:['Generación de código corto único','Contador de clics por enlace','Listado ordenable por más usados'],stack:'JavaScript puro'},
+  {id:'I11',diff:'intermedio',cat:'Web',title:'App de clima con pronóstico',desc:'Muestra el clima actual y el pronóstico de 5 días para una ciudad buscada, consumiendo una API meteorológica.',feat:['Búsqueda de ciudad con autocompletado','Pronóstico extendido de varios días','Iconos dinámicos según condición climática'],stack:'JS + API meteorológica'},
+  {id:'I12',diff:'intermedio',cat:'Web',title:'Editor de imágenes básico',desc:'Permite aplicar filtros, recortar y ajustar brillo/contraste a una imagen directamente en el navegador.',feat:['Filtros predefinidos (blanco y negro, sepia...)','Recorte y rotación de la imagen','Descargar la imagen editada'],stack:'HTML/CSS/JS + Canvas API'},
+  {id:'I13',diff:'intermedio',cat:'Web',title:'Sistema de reservas con calendario',desc:'Permite reservar citas o turnos en franjas horarias disponibles, evitando que se solapen dos reservas.',feat:['Calendario interactivo de disponibilidad','Validación de horarios ocupados','Confirmación y cancelación de reservas'],stack:'JS + almacenamiento en memoria'},
+  {id:'I14',diff:'intermedio',cat:'Utilidad',title:'Bot de comandos para chat',desc:'Un bot simulado que responde a comandos definidos por el usuario, como recordatorios, encuestas o consultas simples.',feat:['Sistema de comandos personalizados','Respuestas dinámicas según el contexto','Registro de uso de comandos'],stack:'JavaScript o Python'},
+  {id:'I15',diff:'intermedio',cat:'Utilidad',title:'Analizador de sentimiento de texto',desc:'Clasifica un texto como positivo, negativo o neutral usando un diccionario de palabras o un modelo simple.',feat:['Clasificación por polaridad de palabras','Resaltado de palabras clave detectadas','Historial de textos analizados'],stack:'Python (NLTK/TextBlob) o JS'},
+  {id:'I16',diff:'intermedio',cat:'Juegos',title:'Snake con niveles y puntuación',desc:'El clásico juego de la serpiente, con obstáculos que aumentan por nivel y tabla de mejores puntuaciones.',feat:['Dificultad creciente por nivel','Tabla de puntuaciones más altas','Controles táctiles para móvil'],stack:'HTML/CSS/JS (Canvas)'},
+  {id:'I17',diff:'intermedio',cat:'Utilidad',title:'Generador de currículums a PDF',desc:'Formulario donde el usuario llena sus datos y genera un CV con diseño profesional, exportable a PDF.',feat:['Varias plantillas de diseño','Vista previa en tiempo real','Exportación directa a PDF'],stack:'JS + librería de generación de PDF'},
+  {id:'I18',diff:'intermedio',cat:'Web',title:'Panel de criptomonedas en tiempo real',desc:'Dashboard que muestra precios actualizados de criptomonedas y su variación, consumiendo una API en vivo.',feat:['Actualización automática de precios','Gráfico de variación en el tiempo','Lista de monedas favoritas'],stack:'JS + API de criptomonedas + Chart.js'},
+  {id:'I19',diff:'intermedio',cat:'Web',title:'Sistema de registro e inicio de sesión',desc:'Formulario de registro e inicio de sesión con validaciones robustas y manejo de sesión simulado en el navegador.',feat:['Validación de contraseña segura','Manejo de sesión activa','Rutas protegidas para usuarios no autenticados'],stack:'HTML/CSS/JS'},
+  {id:'I20',diff:'intermedio',cat:'Web',title:'Gestor de biblioteca personal',desc:'Aplicación para catalogar tus libros, marcar cuáles has leído, prestado o quieres leer, con búsqueda y filtros.',feat:['Registro y búsqueda de libros por título/autor','Estados: leído, prestado, pendiente','Filtros combinables por género o estado'],stack:'HTML/CSS/JS (o React)'},
+  {id:'I21',diff:'intermedio',cat:'Web',title:'Buscador de películas con filtros',desc:'Busca películas por título y permite filtrar resultados por género, año o calificación, consumiendo una API pública.',feat:['Búsqueda con autocompletado','Filtros combinables (género, año, rating)','Lista de favoritos guardada'],stack:'JS + API pública de películas'},
+  {id:'I22',diff:'intermedio',cat:'Web',title:'Planificador de rutinas de ejercicio',desc:'Permite crear rutinas semanales de ejercicio y hace seguimiento del progreso con gráficos de constancia.',feat:['Calendario semanal de rutinas','Registro de series/repeticiones por sesión','Gráfico de constancia a lo largo del tiempo'],stack:'JS + Chart.js'},
+  {id:'I23',diff:'intermedio',cat:'Juegos',title:'Tres en raya contra una IA',desc:'Tic-tac-toe donde la computadora juega usando el algoritmo minimax, con un modo "imposible de ganar".',feat:['IA con algoritmo minimax','Modo 1 vs 1 y 1 vs IA','Marcador acumulado de partidas'],stack:'HTML/CSS/JS'},
+  {id:'I24',diff:'intermedio',cat:'Utilidad',title:'Comparador de textos (diff)',desc:'Compara dos textos y resalta visualmente las líneas o palabras que fueron añadidas, eliminadas o modificadas.',feat:['Resaltado línea por línea de diferencias','Vista lado a lado o unificada','Estadísticas de líneas cambiadas'],stack:'JavaScript (algoritmo de diff)'},
+  {id:'I25',diff:'intermedio',cat:'Web',title:'Galería de fotos con etiquetas',desc:'Permite subir imágenes, asignarles etiquetas y buscar/filtrar la galería según esas etiquetas.',feat:['Carga de múltiples imágenes','Sistema de etiquetas personalizadas','Búsqueda y filtro por etiqueta'],stack:'HTML/CSS/JS + IndexedDB'},
+  {id:'I26',diff:'intermedio',cat:'Juegos',title:'Buscaminas',desc:'El clásico Buscaminas con distintos niveles de dificultad y contador de banderas y tiempo.',feat:['Tableros de tamaño y dificultad configurable','Contador de banderas restantes y tiempo','Revelado en cascada de casillas vacías'],stack:'HTML/CSS/JS'},
+  {id:'I27',diff:'intermedio',cat:'Utilidad',title:'Visor de archivos CSV interactivo',desc:'Carga un archivo CSV y lo muestra como tabla interactiva, con ordenamiento y filtros por columna.',feat:['Carga de archivo CSV local','Ordenamiento por cualquier columna','Filtros de búsqueda por columna'],stack:'JavaScript + librería de parseo CSV'},
+  {id:'I28',diff:'intermedio',cat:'Web',title:'Rueda de la fortuna personalizable',desc:'Permite crear una ruleta con opciones personalizadas para sorteos o decisiones, con animación de giro e historial.',feat:['Opciones y colores personalizables','Animación de giro con física simple','Historial de resultados anteriores'],stack:'HTML/CSS/JS + Canvas API'},
+  {id:'I29',diff:'intermedio',cat:'Utilidad',title:'Simulador de tiempo de crackeo',desc:'Estima cuánto tardaría un ataque de fuerza bruta en descifrar una contraseña, según su longitud y complejidad.',feat:['Cálculo de combinaciones posibles','Estimación de tiempo según velocidad de ataque','Recomendaciones para mejorar la contraseña'],stack:'JavaScript puro'},
+  {id:'I30',diff:'intermedio',cat:'Web',title:'Tablero Kanban arrastrable',desc:'Organizador de proyectos con columnas (Por hacer, En curso, Hecho) donde las tarjetas se arrastran entre columnas.',feat:['Arrastrar y soltar tarjetas entre columnas','Crear, editar y eliminar tarjetas','Contador de tarjetas por columna'],stack:'JS + Drag and Drop API (o React DnD)'},
+];
+
+let state = {
+  diff: 'todos',
+  cat: 'todas',
+  seen: new Set(),        // ids already drawn for current filter cycle
+  totalViewed: new Set(), // ids viewed this session, across filters (for stats)
+  current: null,
+  saved: [],               // array of idea ids
+  done: []                 // array of { id, date }
+};
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const stage = document.getElementById('stage');
+const emptyState = document.getElementById('emptyState');
+const deckStatus = document.getElementById('deckStatus');
+const progressFill = document.getElementById('progressFill');
+const drawBtn = document.getElementById('drawBtn');
+const savedWrap = document.getElementById('savedWrap');
+const doneWrap = document.getElementById('doneWrap');
+const statsBar = document.getElementById('statsBar');
+const toastEl = document.getElementById('toast');
+
+function pool(){
+  return IDEAS.filter(i =>
+    (state.diff === 'todos' || i.diff === state.diff) &&
+    (state.cat === 'todas' || i.cat === state.cat)
+  );
+}
+
+function updateDeckStatus(){
+  const p = pool();
+  const remaining = p.filter(i => !state.seen.has(i.id)).length;
+  deckStatus.innerHTML = p.length
+    ? `Quedan <b>${remaining}</b> de <b>${p.length}</b> fichas por ver en este filtro.`
+    : `No hay fichas para esta combinación de filtros.`;
+  const pct = p.length ? Math.round(((p.length - remaining) / p.length) * 100) : 0;
+  progressFill.style.width = pct + '%';
+}
+
+function updateStats(){
+  statsBar.innerHTML = `
+    <div class="stat-pill">Vistas <b>${state.totalViewed.size}</b></div>
+    <div class="stat-pill pill-saved">Guardadas <b>${state.saved.length}</b></div>
+    <div class="stat-pill pill-done">Realizadas <b>${state.done.length}</b></div>
+  `;
+}
+
+function updateChipCounts(){
+  const byDiff = IDEAS.filter(i => state.cat === 'todas' || i.cat === state.cat);
+  document.querySelectorAll('.diff-chip').forEach(btn => {
+    const d = btn.dataset.diff;
+    const count = d === 'todos' ? byDiff.length : byDiff.filter(i => i.diff === d).length;
+    btn.textContent = `${btn.dataset.label} (${count})`;
+  });
+  const byCat = IDEAS.filter(i => state.diff === 'todos' || i.diff === state.diff);
+  document.querySelectorAll('.cat-chip').forEach(btn => {
+    const c = btn.dataset.cat;
+    const count = c === 'todas' ? byCat.length : byCat.filter(i => i.cat === c).length;
+    btn.textContent = `${btn.dataset.label} (${count})`;
+  });
+}
+
+function draw(){
+  const p = pool();
+  if(p.length === 0){ updateDeckStatus(); return; }
+
+  let available = p.filter(i => !state.seen.has(i.id));
+  if(available.length === 0){
+    state.seen.clear(); // reshuffle deck
+    available = p;
+  }
+  const idea = available[Math.floor(Math.random() * available.length)];
+  state.seen.add(idea.id);
+  state.totalViewed.add(idea.id);
+  state.current = idea;
+  renderCard(idea, true);
+  updateDeckStatus();
+  updateStats();
+}
+
+function diffLabel(d){ return d === 'facil' ? 'Fácil' : 'Intermedio'; }
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.remove('show');
+  void toastEl.offsetWidth;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1700);
+}
+
+function spawnConfetti(){
+  if(reducedMotion) return;
+  const pieces = ['✓','★','◆','●'];
+  for(let i = 0; i < 8; i++){
+    const el = document.createElement('span');
+    el.className = 'confetti-piece';
+    el.textContent = pieces[Math.floor(Math.random()*pieces.length)];
+    el.style.left = (40 + Math.random()*20) + '%';
+    el.style.color = Math.random() > 0.5 ? 'var(--sage)' : 'var(--amber)';
+    el.style.setProperty('--dx', (Math.random()*160 - 80) + 'px');
+    el.style.setProperty('--rot', (Math.random()*360) + 'deg');
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+}
+
+function renderCard(idea, animate){
+  emptyState.style.display = 'none';
+  const isSaved = state.saved.includes(idea.id);
+  const isDone = state.done.some(d => d.id === idea.id);
+  stage.innerHTML = `
+    <div class="card tilt-ready ${isDone ? 'is-done' : ''}" id="ideaCard">
+      <div class="holes"><span></span><span></span><span></span><span></span><span></span></div>
+      ${isDone ? '<div class="done-badge">✓ Realizado</div>' : ''}
+      <div class="swipe-hint hint-left">Siguiente</div>
+      <div class="swipe-hint hint-right">Guardar</div>
+      <div class="swipe-hint hint-up">Realizada</div>
+      <div class="card-top">
+        <span class="card-id">FICHA Nº ${idea.id}</span>
+        <span class="stamp ${idea.diff}">${diffLabel(idea.diff)}</span>
+      </div>
+      <div class="card-cat">${idea.cat}</div>
+      <h2 class="card-title">${idea.title}</h2>
+      <p class="card-desc">${idea.desc}</p>
+      <ul class="card-features">
+        ${idea.feat.map(f => `<li>${f}</li>`).join('')}
+      </ul>
+      <div class="card-stack">
+        <span>Sugerido: ${idea.stack}</span>
+        <div class="btn-group">
+          <button class="save-btn ${isSaved ? 'saved' : ''}" id="saveBtn">${isSaved ? '✓ Guardada' : 'Guardar'}</button>
+          <button class="complete-btn ${isDone ? 'done' : ''}" id="completeBtn">${isDone ? '✓ Realizado' : 'Marcar como realizado'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+  const cardEl = document.getElementById('ideaCard');
+  if(animate){
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => cardEl.classList.add('dealt'));
+    });
+  } else {
+    cardEl.classList.add('dealt');
+  }
+  document.getElementById('saveBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleSave(idea.id); });
+  document.getElementById('completeBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleDone(idea.id); });
+  attachDrag(cardEl, idea);
+}
+
+/* ---------- Drag / swipe interaction ---------- */
+let dragState = { active:false, startX:0, startY:0, dx:0, dy:0 };
+
+function attachDrag(cardEl, idea){
+  const hintLeft = cardEl.querySelector('.hint-left');
+  const hintRight = cardEl.querySelector('.hint-right');
+  const hintUp = cardEl.querySelector('.hint-up');
+  const THRESH = 110;
+
+  function updateHints(dx, dy){
+    hintLeft.style.opacity = dx < 0 ? Math.min(Math.abs(dx)/THRESH, 1) : 0;
+    hintRight.style.opacity = dx > 0 ? Math.min(dx/THRESH, 1) : 0;
+    hintUp.style.opacity = dy < -20 ? Math.min(Math.abs(dy)/THRESH, 1) : 0;
+  }
+
+  function onDown(e){
+    if(e.target.closest('button')) return;
+    dragState.active = true;
+    dragState.startX = e.clientX;
+    dragState.startY = e.clientY;
+    dragState.dx = 0; dragState.dy = 0;
+    cardEl.setPointerCapture(e.pointerId);
+    cardEl.classList.add('dragging');
+  }
+  function onMove(e){
+    if(!dragState.active) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    dragState.dx = dx; dragState.dy = dy;
+    cardEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx/18}deg)`;
+    updateHints(dx, dy);
+  }
+  function onUp(){
+    if(!dragState.active) return;
+    dragState.active = false;
+    cardEl.classList.remove('dragging');
+    const { dx, dy } = dragState;
+
+    if(dy < -100 && Math.abs(dy) > Math.abs(dx)){
+      flyOut(cardEl, 0, -420, () => { toggleDone(idea.id); draw(); });
+    } else if(dx > THRESH){
+      flyOut(cardEl, 520, dy, () => { toggleSave(idea.id); draw(); });
+    } else if(dx < -THRESH){
+      flyOut(cardEl, -520, dy, () => { draw(); });
+    } else {
+      cardEl.style.transition = 'transform .25s ease';
+      cardEl.style.transform = 'translate(0,0) rotate(0deg)';
+      updateHints(0, 0);
+      setTimeout(() => { if(cardEl) cardEl.style.transition = ''; }, 250);
+    }
+  }
+
+  cardEl.addEventListener('pointerdown', onDown);
+  cardEl.addEventListener('pointermove', onMove);
+  cardEl.addEventListener('pointerup', onUp);
+  cardEl.addEventListener('pointercancel', onUp);
+
+  // subtle tilt on hover (desktop, when not dragging)
+  if(!reducedMotion){
+    cardEl.addEventListener('pointermove', (e) => {
+      if(dragState.active) return;
+      if(e.pointerType === 'touch') return;
+      const rect = cardEl.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width - 0.5;
+      const relY = (e.clientY - rect.top) / rect.height - 0.5;
+      cardEl.style.transform = `rotateX(${-relY*4}deg) rotateY(${relX*4}deg)`;
+    });
+    cardEl.addEventListener('pointerleave', () => {
+      if(!dragState.active) cardEl.style.transform = '';
+    });
+  }
+}
+
+function flyOut(cardEl, x, y, cb){
+  cardEl.style.transition = 'transform .32s ease, opacity .32s ease';
+  cardEl.style.transform = `translate(${x}px, ${y}px) rotate(${x/16}deg)`;
+  cardEl.style.opacity = '0';
+  setTimeout(cb, 260);
+}
+
+/* ---------- Save / done actions ---------- */
+function toggleSave(id){
+  const idx = state.saved.indexOf(id);
+  if(idx === -1){
+    state.saved.push(id);
+    showToast('✓ Ficha guardada');
+  } else {
+    state.saved.splice(idx, 1);
+    showToast('Quitada de guardadas');
+  }
+  if(state.current && state.current.id === id) refreshCurrentBadges();
+  renderSaved();
+  updateStats();
+}
+
+function toggleDone(id){
+  const idx = state.done.findIndex(d => d.id === id);
+  if(idx === -1){
+    const today = new Date();
+    const dateStr = today.toLocaleDateString('es-ES', { day:'2-digit', month:'short', year:'numeric' });
+    state.done.unshift({ id, date: dateStr });
+    showToast('🎉 ¡Proyecto marcado como realizado!');
+    spawnConfetti();
+  } else {
+    state.done.splice(idx, 1);
+    showToast('Quitado de realizados');
+  }
+  if(state.current && state.current.id === id) refreshCurrentBadges();
+  renderDone();
+  updateStats();
+}
+
+// Update just the buttons/badges of the currently shown card without a full re-deal animation
+function refreshCurrentBadges(){
+  const cardEl = document.getElementById('ideaCard');
+  if(!cardEl || !state.current) return;
+  const idea = state.current;
+  const isSaved = state.saved.includes(idea.id);
+  const isDone = state.done.some(d => d.id === idea.id);
+  const saveBtn = document.getElementById('saveBtn');
+  const completeBtn = document.getElementById('completeBtn');
+  if(saveBtn){ saveBtn.textContent = isSaved ? '✓ Guardada' : 'Guardar'; saveBtn.classList.toggle('saved', isSaved); }
+  if(completeBtn){ completeBtn.textContent = isDone ? '✓ Realizado' : 'Marcar como realizado'; completeBtn.classList.toggle('done', isDone); }
+  cardEl.classList.toggle('is-done', isDone);
+  let badge = cardEl.querySelector('.done-badge');
+  if(isDone && !badge){
+    badge = document.createElement('div');
+    badge.className = 'done-badge';
+    badge.textContent = '✓ Realizado';
+    cardEl.appendChild(badge);
+  } else if(!isDone && badge){
+    badge.remove();
+  }
+}
+
+function renderSaved(){
+  if(state.saved.length === 0){
+    savedWrap.innerHTML = `<div class="list-empty">Todavía no has guardado ninguna idea.</div>`;
+    return;
+  }
+  savedWrap.innerHTML = `<div class="list-items">` + state.saved.map(id => {
+    const idea = IDEAS.find(i => i.id === id);
+    return `
+      <div class="list-item">
+        <span class="meta"><span class="tag ${idea.diff}">${diffLabel(idea.diff)}</span>${idea.title}</span>
+        <button class="remove-btn" data-id="${id}" title="Quitar">✕</button>
+      </div>
+    `;
+  }).join('') + `</div>`;
+  savedWrap.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', () => toggleSave(btn.dataset.id));
+  });
+}
+
+function renderDone(){
+  if(state.done.length === 0){
+    doneWrap.innerHTML = `<div class="list-empty">Aún no has marcado ningún proyecto como realizado.</div>`;
+    return;
+  }
+  doneWrap.innerHTML = `
+    <div class="section-count">${state.done.length} proyecto${state.done.length === 1 ? '' : 's'} completado${state.done.length === 1 ? '' : 's'}</div>
+    <div class="list-items" style="margin-top:8px;">` + state.done.map(d => {
+    const idea = IDEAS.find(i => i.id === d.id);
+    return `
+      <div class="list-item done-item">
+        <span class="meta">
+          <span class="tag ${idea.diff}">${diffLabel(idea.diff)}</span>
+          ${idea.title}
+          <span class="date">— ${d.date}</span>
+        </span>
+        <button class="remove-btn" data-id="${d.id}" title="Quitar de realizados">✕</button>
+      </div>
+    `;
+  }).join('') + `</div>`;
+  doneWrap.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', () => toggleDone(btn.dataset.id));
+  });
+}
+
+/* ---------- Filters ---------- */
+document.querySelectorAll('.diff-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-chip').forEach(b => b.classList.remove('active','diff-facil','diff-intermedio'));
+    btn.classList.add('active');
+    if(btn.dataset.diff === 'facil') btn.classList.add('diff-facil');
+    if(btn.dataset.diff === 'intermedio') btn.classList.add('diff-intermedio');
+    state.diff = btn.dataset.diff;
+    state.seen.clear();
+    updateDeckStatus();
+    updateChipCounts();
+  });
+});
+
+document.querySelectorAll('.cat-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.cat = btn.dataset.cat;
+    state.seen.clear();
+    updateDeckStatus();
+    updateChipCounts();
+  });
+});
+
+drawBtn.addEventListener('click', draw);
+
+/* ---------- Keyboard shortcuts ---------- */
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+  if(!state.current){
+    if(e.code === 'Space'){ e.preventDefault(); draw(); }
+    return;
+  }
+  if(e.key === 'ArrowRight'){ e.preventDefault(); toggleSave(state.current.id); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); toggleDone(state.current.id); }
+  else if(e.key === 'ArrowLeft' || e.code === 'Space'){ e.preventDefault(); draw(); }
+});
+
+updateDeckStatus();
+updateChipCounts();
+updateStats();
+renderSaved();
+renderDone();
+</script>
+</body>
+</html>
